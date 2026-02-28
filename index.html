@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"> <!-- displays site properly based on user's device -->
+
+  <link rel="icon" type="image/png" sizes="32x32" href="./images/favicon-32x32.png">
+  
+  <title>Frontend Mentor | Time tracking dashboard</title>
+
+  <!-- Feel free to remove these styles or customise in your own stylesheet 👍 -->
+  <style>
+    *{box-sizing: border-box;padding: 0;margin: 0;}
+    body{
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background-color: #0e1323;
+      min-height: 100vh
+    }
+    .font6{
+      font-family: 'Rubik',sans-serif;
+      font-size: 15px;
+      line-height: 18px;
+      font-weight: 400;
+    }
+    .font1{
+      font-family: 'Rubik',sans-serif;
+      font-size: 56px;
+      line-height: 66px;
+      font-weight: 300;
+      color: white;
+    }
+    .font2{
+      font-family: 'Rubik',sans-serif;
+      font-size: 40px;
+      line-height: 47px;
+      font-weight: 300;
+      color: white;
+    }
+    .font5{
+      font-family: 'Rubik',sans-serif;
+      font-size: 18px;
+      line-height: 21px;
+      font-weight: 400;
+      color: #7078c9;
+    }
+    .font5a{
+      font-family: 'Rubik',sans-serif;
+      font-size: 18px;
+      line-height: 21px;
+      font-weight: 500;
+      color: white;
+    }
+    .btnActive{
+      color: white;
+    }
+    .container{
+      display: flex;
+      gap: 32px;
+      align-self: center;
+    }
+    .left{
+      display: flex;
+      flex-direction: column;
+      align-items: start;
+      width: 255px;
+      height: 520px;
+      background-color: #1c204b;
+      border-radius: 15px;
+    }
+    .left .profileContainer{
+      padding: 32px;
+      background-color: #5747ea;
+      text-align: left;
+      width: 255px;
+      height: 354px;
+      border-radius: 15px;
+    }
+    .left .profileContainer .profile{
+      display: flex;
+      flex-direction: column;
+      gap: 40px;
+      width: 138px;
+      
+    }
+    .left .profileContainer .profile img{
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      border: 4px solid white; 
+      box-shadow: 0 0 0 1px #d8d8d8;
+      filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.25));
+    }
+    .btnsContainer{
+      padding: 32px;
+    }
+    .btns{
+      display: flex;
+      flex-direction: column;
+      width: 68px;
+      height: 106px;
+      gap: 21px;
+    }
+    button{
+      text-align: left;
+      border: none;
+      background-color: #1c204b;
+      cursor: pointer;
+    }
+    .right{
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      gap: 32px;
+    }
+    .timeContainer{
+      align-self: flex-end;
+      width: 255px;
+      height: 199px;
+      padding: 32px;
+      border-radius: 15px;
+      background-color: #1c204b;
+    }
+    .timeContainer2{
+      width: 190px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .timeContainer2 div{
+      display: flex;
+      justify-content: space-between;
+    }
+    .timeContainer2 div img{
+      width: 21px;
+      height: 5px;
+      vertical-align:middle;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="left">
+      <div class="profileContainer">
+        <div class="profile">
+          <img src="./images/image-jeremy.png" alt="">
+          <div class="textContainer">
+            <p class="font6" style="color: #bbc0ff;">Report for</p>
+            <p class="font2">Jeremy Robson</p>
+          </div>
+        </div>
+      </div>
+      <div class="btnsContainer">
+        <div class="btns">
+          <button><p class="font5">Daily</p></button>
+          <button><p class="font5 btnActive">Weekly</p></button>
+          <button><p class="font5">Monthly</p></button>
+        </div>
+      </div>
+    </div>
+    <div class="right"></div>
+  </div>
+  
+  <script>
+    let datas = []
+    const titles = ["Work", "Play", "Study", "Exercise", "Social", "Self Care"]
+    const colors = ["ff8b64","55c2e6","ff5e7d","4bcf82","7335d2","f1c75b"]
+    const images = ["./images/icon-work.svg","./images/icon-play.svg","./images/icon-study.svg","./images/icon-exercise.svg","./images/icon-social.svg","./images/icon-self-care.svg"]
+    const right = document.querySelector(".right")
+    let activeP = document.querySelector(".btnActive")
+    fetch("data.json")
+      .then(response => response.json())
+      .then(data => {
+        datas = data
+        const weeklyTimes = datas.map(item => item.timeframes.weekly)
+        createBox(weeklyTimes, "Last Week")
+      })
+      .catch(error => {
+        console.error("获取数据失败:", error)
+      })
+    const left = document.querySelector(".left")
+    left.addEventListener("click",Gettimes)
+    function Gettimes(e){
+      const btn = e.target.closest("button")
+      if (!btn) return
+      const clickedP = btn.querySelector("p")
+      if (!clickedP) return
+      if (clickedP !== activeP) {
+        const text = clickedP.textContent.trim()
+        console.log("点击按钮:", text) 
+        if (datas.length === 0) {
+          console.error("数据未加载!")
+          return
+        }
+        if (text === "Daily"){
+          const dailyTimes = datas.map(item => item.timeframes.daily)
+          createBox(dailyTimes, "Yesterday")
+        } else if(text === "Weekly"){
+          const weeklyTimes = datas.map(item => item.timeframes.weekly)
+          createBox(weeklyTimes, "Last Week")
+        } else if(text === "Monthly"){
+          const monthlyTimes = datas.map(item => item.timeframes.monthly)
+          createBox(monthlyTimes, "Last Month")
+        }
+        activeP.classList.remove("btnActive")
+        clickedP.classList.add("btnActive")
+        activeP = clickedP
+      }
+    }
+
+    function createBox(timesArray,text){
+      right.innerHTML = ""
+      timesArray.forEach((element,index) => {
+        const card = document.createElement("div")
+        card.className = "timeCard"
+        card.innerHTML = `
+        <div class = "timeContainer">
+          <div class = "timeContainer2">
+            <div>
+              <p class = "font5a">${titles[index]}</p>
+              <img src = "./images/icon-ellipsis.svg">
+            </div>
+            <p class = "font1">${element.current}hrs</p>
+            <p class = "font6" style="color: #bbc0ff;">${text}-${element.previous}hrs</p>
+          </div>
+        </div>
+        `
+        card.style.cssText = `
+        display:flex;
+        align-items:bottom
+        width: 255px;
+        height: 244px;
+        background-color: #${colors[index]};
+        border-radius: 15px;
+        background-image: url(${images[index]});
+        background-position: right top;
+        background-repeat: no-repeat;
+        `
+        right.appendChild(card)
+      })
+    }
+   
+
+  </script>
+</body>
+</html>
+
